@@ -1,0 +1,971 @@
+{
+  "info": {
+    "_postman_id": "d1f0a6b2-7c4e-4d8a-9b1f-2e3c4d5e6f70",
+    "name": "Destinations API - Katalog Destinasi Wisata",
+    "description": "Koleksi Postman untuk REST API Katalog Destinasi Wisata (Laravel + Sanctum). Jalankan berurutan melalui Collection Runner setelah `php artisan migrate:fresh --seed`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "destination_id",
+      "value": ""
+    },
+    {
+      "key": "old_token",
+      "value": ""
+    },
+    {
+      "key": "user_email",
+      "value": "user@example.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Register Berhasil",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Email unik agar koleksi bisa dijalankan ulang tanpa bentrok data.",
+              "pm.collectionVariables.set(\"user_email\", \"user\" + Date.now() + \"@example.com\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) {",
+              "    pm.collectionVariables.set(\"token\", json.data.token);",
+              "}",
+              "",
+              "pm.test(\"Status 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Mengembalikan user dan token\", function () {",
+              "    pm.expect(json.data.user.email).to.eql(pm.collectionVariables.get(\"user_email\"));",
+              "    pm.expect(json.data.token).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Register Email Duplikat",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"Error email duplikat\", function () {",
+              "    pm.expect(json.errors.email).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Login Berhasil",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) {",
+              "    pm.collectionVariables.set(\"token\", json.data.token);",
+              "}",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Mengembalikan token\", function () {",
+              "    pm.expect(json.data.token).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Login Password Salah",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Pesan login gagal\", function () {",
+              "    pm.expect(json.message).to.eql(\"Email atau password salah\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"password-salah\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Tampilkan Seluruh Data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Data destinasi berupa array dan tersedia\", function () {",
+              "    pm.expect(json.data).to.be.an(\"array\").and.not.empty;",
+              "});",
+              "",
+              "if (json.data && json.data.length > 0) {",
+              "    // Simpan ID pertama agar request 06 bisa dijalankan berurutan.",
+              "    pm.collectionVariables.set(\"destination_id\", json.data[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/destinations",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Tampilkan Detail Data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"ID sesuai dengan destination_id\", function () {",
+              "    pm.expect(String(json.data.id)).to.eql(String(pm.collectionVariables.get(\"destination_id\")));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/destinations/{{destination_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations",
+            "{{destination_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Tambah Data Tanpa Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Pesan unauthenticated\", function () {",
+              "    pm.expect(json.message).to.eql(\"Unauthenticated.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Pantai Parangtritis\",\n  \"location\": \"Bantul, Daerah Istimewa Yogyakarta\",\n  \"ticket_price\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/destinations",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Tambah Data Dengan Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.id) {",
+              "    pm.collectionVariables.set(\"destination_id\", json.data.id);",
+              "}",
+              "",
+              "pm.test(\"Status 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Destinasi tersimpan dan destination_id diperbarui\", function () {",
+              "    pm.expect(json.message).to.eql(\"Destinasi berhasil ditambahkan\");",
+              "    pm.expect(json.data.name).to.eql(\"Pantai Parangtritis\");",
+              "    pm.expect(json.data.ticket_price).to.eql(\"15000.00\");",
+              "    pm.expect(json.data.id).to.be.a(\"number\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Pantai Parangtritis\",\n  \"location\": \"Bantul, Daerah Istimewa Yogyakarta\",\n  \"ticket_price\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/destinations",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Tambah Data Tidak Valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"Error validasi field\", function () {",
+              "    pm.expect(json.errors.name).to.be.an(\"array\").and.not.empty;",
+              "    pm.expect(json.errors.location).to.be.an(\"array\").and.not.empty;",
+              "    pm.expect(json.errors.ticket_price).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"AB\",\n  \"location\": \"\",\n  \"ticket_price\": -1000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/destinations",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Update Seluruh Data (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Data diperbarui seluruhnya\", function () {",
+              "    pm.expect(json.message).to.eql(\"Destinasi berhasil diperbarui\");",
+              "    pm.expect(json.data.name).to.eql(\"Pantai Parangtritis\");",
+              "    pm.expect(json.data.location).to.eql(\"Bantul, Daerah Istimewa Yogyakarta\");",
+              "    pm.expect(json.data.ticket_price).to.eql(\"20000.00\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Pantai Parangtritis\",\n  \"location\": \"Bantul, Daerah Istimewa Yogyakarta\",\n  \"ticket_price\": 20000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/destinations/{{destination_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations",
+            "{{destination_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Update Sebagian Data (PATCH)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Hanya ticket_price yang berubah\", function () {",
+              "    pm.expect(json.data.name).to.eql(\"Pantai Parangtritis\");",
+              "    pm.expect(json.data.ticket_price).to.eql(\"25000.00\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticket_price\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/destinations/{{destination_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations",
+            "{{destination_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Akses ID Tidak Tersedia",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Pesan data tidak ditemukan\", function () {",
+              "    pm.expect(json.message).to.eql(\"Data tidak ditemukan\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/destinations/999999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Hapus Data Dengan Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/destinations/{{destination_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations",
+            "{{destination_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Akses Data Yang Sudah Dihapus",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Pesan data tidak ditemukan\", function () {",
+              "    pm.expect(json.message).to.eql(\"Data tidak ditemukan\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/destinations/{{destination_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "destinations",
+            "{{destination_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "15 - Profile Dengan Token Valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Profil sesuai user login tanpa data sensitif\", function () {",
+              "    pm.expect(json.data.email).to.eql(pm.collectionVariables.get(\"user_email\"));",
+              "    pm.expect(json.data.password).to.be.undefined;",
+              "    pm.expect(json.data.remember_token).to.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/profile",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "16 - Profile Dengan Token Palsu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Pesan unauthenticated\", function () {",
+              "    pm.expect(json.message).to.eql(\"Unauthenticated.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer token-palsu-tidak-valid"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/profile",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "17 - Logout",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Simpan token lama untuk dipakai pada request 18 setelah logout.",
+              "pm.collectionVariables.set(\"old_token\", pm.collectionVariables.get(\"token\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Pesan logout berhasil\", function () {",
+              "    pm.expect(json.message).to.eql(\"Logout berhasil\");",
+              "});",
+              "",
+              "pm.collectionVariables.set(\"token\", \"\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "18 - Profile Dengan Token Setelah Logout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "",
+              "pm.test(\"Status 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Token lama tidak bisa dipakai lagi\", function () {",
+              "    pm.expect(json.message).to.eql(\"Unauthenticated.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{old_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/profile",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
