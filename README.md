@@ -76,24 +76,3 @@ Token yang sudah di-logout tidak bisa dipakai lagi (401).
 | 16 | Profile dengan token palsu | 401 |
 | 17 | Logout | 200 |
 | 18 | Profile dengan token setelah logout | 401 |
-
-## Bukti Pengujian
-
-![01 Register](postman/screenshots/01-register.png)
-![02 Register Email Duplikat](postman/screenshots/02-register-email-duplikat.png)
-![03 Login](postman/screenshots/03-login.png)
-![04 Login Password Salah](postman/screenshots/04-login-password-salah.png)
-![05 Tampilkan Semua Data](postman/screenshots/05-tampilkan-semua-data.png)
-![06 Tampilkan Detail Data](postman/screenshots/06-tampilkan-detail-data.png)
-![07 Tambah Data Tanpa Token](postman/screenshots/07-tambah-tanpa-token.png)
-![08 Tambah Data Dengan Token](postman/screenshots/08-tambah-dengan-token.png)
-![09 Tambah Data Tidak Valid](postman/screenshots/09-tambah-tidak-valid.png)
-![10 Update Seluruh Data PUT](postman/screenshots/10-update-put.png)
-![11 Update Sebagian Data PATCH](postman/screenshots/11-update-patch.png)
-![12 Akses ID Tidak Tersedia](postman/screenshots/12-akses-id-tidak-tersedia.png)
-![13 Hapus Data Dengan Token](postman/screenshots/13-hapus-data.png)
-![14 Akses Data Yang Sudah Dihapus](postman/screenshots/14-akses-data-dihapus.png)
-![15 Profile Dengan Token Valid](postman/screenshots/15-profile-token-valid.png)
-![16 Profile Dengan Token Palsu](postman/screenshots/16-profile-token-palsu.png)
-![17 Logout](postman/screenshots/17-logout.png)
-![18 Profile Dengan Token Setelah Logout](postman/screenshots/18-profile-token-setelah-logout.png)
